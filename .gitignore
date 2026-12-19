@@ -32,3 +32,10 @@ go.work.sum
 # Editor/IDE
 # .idea/
 # .vscode/
+deploy/hostapd/hostapd.conf
+
+# other
+*.db
+*.sqlite
+*.pem
+*.key
