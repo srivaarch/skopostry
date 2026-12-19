@@ -18,10 +18,11 @@ Data such as a list of devices accessing the gateway, and DNS query logs and con
 |---|---|---|---|
 |SSH|Main LAN-side only|Key-only authorization|Key-only authorization: done, Listen on LAN interface only: planned|
 |Port 53|Machine's Wi-Fi only|Bind to that interface, drop on LAN side|planned|
-|DHCP (UDP 67)*|Wi-Fi side only|Bind to Wi-Fi interface only, with a bounded lease pool|planned|
-|Wi-Fi Access Point (WAP)|Anyone in range|WPA2/WPA3 & Strong passphrase|planned|
+|DHCP (UDP 67)*|Wi-Fi side only|Bind to Wi-Fi interface only, with a bounded lease pool|done, bound to wlan0 with a pool of 50|
+|Wi-Fi Access Point (WAP)|Anyone in range|WPA2/WPA3 & Strong passphrase|done, WPA2-PSK; hostapd manually running, so start at bootup: planned|
 |Dashboard|Main LAN side only|Password hash, TLS, rate limits|planned|
-|Lateral movement from Wi-Fi clients to main LAN|Wi-Fi clients|Forwarding rule drops Wi-Fi traffic to private address ranges (RFC1918), preventing access to main LAN devices while permitting internet access|planned|
+|Lateral movement from Wi-Fi clients to main LAN|Wi-Fi clients|Forwarding rule drops Wi-Fi traffic to private address ranges (RFC1918), preventing access to main LAN devices while permitting internet access|done, main admin page is blocked; Wi-Fi clients to the machine itself: planned|
+|Client to client traffic between the same network|clients communicate directly without going through machine's forwarding|ap_isolate=1 in hostapd conf so direct communication is not allowed|planned|
 
 *DHCP does not have authentication, so unauthorized devices could obtain leases, causing lease exhaustion or unauthorized DHCP activity.
 
