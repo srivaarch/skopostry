@@ -1,0 +1,14 @@
+[Unit]
+Description=Skopostry WAP (hostapd)
+After=systemd-networkd.service sys-subsystem-net-devices-wlan0.device
+Wants=sys-subsystem-net-devices-wlan0.device
+
+[Service]
+Type=simple
+ExecStartPre=/usr/sbin/rfkill unblock wifi
+ExecStart=/usr/sbin/hostapd /etc/hostapd/hostapd.conf
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
