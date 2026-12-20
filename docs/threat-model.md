@@ -16,12 +16,13 @@ Data such as a list of devices accessing the gateway, and DNS query logs and con
 ## 4. Attack Surface
 |Surface|Reachability|Control|Status|
 |---|---|---|---|
-|SSH|Main LAN-side only|Key-only authorization|Key-only authorization: done, Listen on LAN interface only: planned|
-|Port 53|Machine's Wi-Fi only|Bind to that interface, drop on LAN side|planned|
-|DHCP (UDP 67)*|Wi-Fi side only|Bind to Wi-Fi interface only, with a bounded lease pool|done, bound to wlan0 with a pool of 50|
-|Wi-Fi Access Point (WAP)|Anyone in range|WPA2/WPA3 & Strong passphrase|done, WPA2-PSK; hostapd manually running, so start at bootup: planned|
+|SSH|Main LAN-side only|Key-only authorization: nftables input chain allows port 22 only from eth0 and 192.168.1.0/24|Key-only authorization: done + verified, sshd still does listen on all interfaces, so the firewall is the control|
+|Port 53|Machine's Wi-Fi only|Input chain allows port 53 from wlan0 only, and forwarder binds to that interface|Input chain: done, Forwarder bind: planned (not active yet)|
+|DHCP (UDP 67)*|Wi-Fi side only|Bind to Wi-Fi interface only, with a bounded lease pool, and input chain allows UDP 67 only from wlan0|done, bound to wlan0 with a pool of 50|
+|Wi-Fi Access Point (WAP)|Anyone in range|WPA2/WPA3 & Strong passphrase|done (WPA2-PSK), and persists at boot through a systemd unit, WPA3 is also planned|
 |Dashboard|Main LAN side only|Password hash, TLS, rate limits|planned|
-|Lateral movement from Wi-Fi clients to main LAN|Wi-Fi clients|Forwarding rule drops Wi-Fi traffic to private address ranges (RFC1918), preventing access to main LAN devices while permitting internet access|done, main admin page is blocked; Wi-Fi clients to the machine itself: planned|
+|Lateral movement from Wi-Fi clients to main LAN|Wi-Fi clients|Forwarding rule drops Wi-Fi traffic to private address ranges (RFC1918), preventing access to main LAN devices while permitting internet access|done + verified|
+|Wi-Fi clients reaching the machine itself|Wi-Fi clients|Input chain allowing only DHCP, DNS and ICMP from wlan0 with a default drop|done + verified|
 |Client to client traffic between the same network|clients communicate directly without going through machine's forwarding|ap_isolate=1 in hostapd conf so direct communication is not allowed|planned|
 
 *DHCP does not have authentication, so unauthorized devices could obtain leases, causing lease exhaustion or unauthorized DHCP activity.
