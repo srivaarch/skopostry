@@ -9,9 +9,9 @@ func TestBlocked(t *testing.T) {
 	bl.Add("Tracker.NET.")
 
 	tests := []struct {
-		name 	string
-		domain 	string
-		want 	bool
+		name   string
+		domain string
+		want   bool
 	}{
 		{"exact match", "example.com", true},
 		{"subdomain", "ads.example.com", true},

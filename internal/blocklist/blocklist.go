@@ -3,7 +3,7 @@ package blocklist
 import "strings"
 
 type node struct {
-	blocked bool
+	blocked  bool
 	children map[string]*node
 }
 
@@ -27,7 +27,7 @@ func normalize(domain string) []string {
 	retlabels := make([]string, len(labels))
 
 	for i := 0; i < len(labels); i++ {
-		retlabels[i] = labels[len(labels) - 1 - i]
+		retlabels[i] = labels[len(labels)-1-i]
 	}
 
 	return retlabels
