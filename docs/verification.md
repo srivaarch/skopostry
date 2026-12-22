@@ -39,8 +39,18 @@ Each entry shows a record of the claim from the threat model, the test used, and
 - **Result:** Network was visible and auto-connected on laptop and iPhone, and command 'systemctl is-active skopostry-hostapd dnsmasq nftables' returned active for all three.
 - **Fix:** NetworkManager had a default saved radio state which would override the soft lock for Wi-Fi after hostapd started, and the command 'nmcli radio wifi on' was used to keep it persistently on.
 
+## 5. DNS handling and forwarder blocking for given names
+
+- **Claim:** Blocked names get 0.0.0.0 and don't reach the upstream, and allowed names successfully resolve.
+- **Date:** 12-21-2026
+- **Test:** dnsq used against a singular entry list, along with the unit tests
+- **Result:** Test successful, manual DNS testing confirmed both blocked and allowed names along with verified unit tests
+- **Raw Data:** [(Client: 127.0.0.1:59333, Name: example.com., Type: A, Blocked: true), (;; opcode: QUERY, status: NOERROR, id: 54237 ;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0 ;; QUESTION SECTION: ;example.com.   IN       A ;; ANSWER SECTION: example.com.    60      IN      A       0.0.0.0)], [(Client: 127.0.0.1:62039, Name: www.example.com., Type: A, Blocked: true), (;; opcode: QUERY, status: NOERROR, id: 16179 ;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0 ;; QUESTION SECTION: ;www.example.com.       IN       A ;; ANSWER SECTION: www.example.com.        60      IN      A       0.0.0.0)], [(Client: 127.0.0.1:55846, Name: github.com., Type: A, Blocked: false), (;; opcode: QUERY, status: NOERROR, id: 54529
+;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0 ;; QUESTION SECTION: ;github.com.    IN       A ;; ANSWER SECTION: github.com.     8       IN      A       172.170.96.146)]
+
 ## Unverified Claims
 
 - Wi-Fi clients cannot reach other main LAN devices other than the router
 - DNS filtering, as the forwarder is not active on the gateway yet
 - Defined behavior if/when the forwarder crashes
+- TCP listener functionality, truncation, & oversized DNS responses
