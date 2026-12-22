@@ -1,32 +1,55 @@
 package main
 
 import (
+	"flag"
 	"log"
+	"os"
+	"time"
 
 	"github.com/miekg/dns"
+	"github.com/srivaarch/skopostry/internal/blocklist"
+	"github.com/srivaarch/skopostry/internal/forwarder"
 )
 
-const upstream = "1.1.1.1:53"
-
-func handle(w dns.ResponseWriter, r *dns.Msg) {
-	if len(r.Question) > 0 {
-		log.Printf("Client: %s\t Name: %s\t Type: %s\n", w.RemoteAddr(), r.Question[0].Name, dns.TypeToString[r.Question[0].Qtype])
-	}
-
-	resp, _, err := new(dns.Client).Exchange(r, upstream)
-
-	if err != nil {
-		log.Printf("Upstream error: %v\n", err)
-		dns.HandleFailed(w, r)
-		return
-	}
-
-	w.WriteMsg(resp)
-}
-
 func main() {
-	dns.HandleFunc(".", handle)
-	srv := &dns.Server{Addr: "127.0.0.1:6767", Net: "udp"}
-	log.Printf("Listening on %s", srv.Addr)
-	log.Fatal(srv.ListenAndServe())
+	listen := flag.String("listen", "127.0.0.1:6767", "Listening address")
+	upstream := flag.String("upstream", "1.1.1.1:53", "upstream resolver")
+	listPath := flag.String("blocklist", "", "Optional path to blocklist file")
+	flag.Parse()
+
+	bl := blocklist.New()
+	if *listPath != "" {
+		f, err := os.Open(*listPath)
+		if err != nil {
+			log.Fatal(err)
+		}
+
+		defer f.Close()
+
+		bl, err = blocklist.Parse(f)
+		if err != nil {
+			log.Fatal(err)
+		}
+
+		log.Printf("Loaded the provided blocklist from %s", *listPath)
+
+	}
+
+	client := &dns.Client{Timeout: 3 * time.Second}
+	resolve := func(r *dns.Msg) (*dns.Msg, error) {
+		resp, _, err := client.Exchange(r, *upstream)
+		return resp, err
+	}
+
+	h := forwarder.NewHandler(bl, resolve, log.Printf)
+
+	serv := &dns.Server{
+		Addr:    *listen,
+		Net:     "udp",
+		Handler: h,
+	}
+
+	log.Printf("DNS forwarder is now listening on %s", *listen)
+	log.Fatal(serv.ListenAndServe())
+
 }

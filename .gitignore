@@ -33,9 +33,11 @@ go.work.sum
 # .idea/
 # .vscode/
 deploy/hostapd/hostapd.conf
+blocklist.txt
 
 # other
 *.db
 *.sqlite
 *.pem
 *.key
+blocklist.txt
