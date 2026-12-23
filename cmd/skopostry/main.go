@@ -35,21 +35,24 @@ func main() {
 
 	}
 
-	client := &dns.Client{Timeout: 3 * time.Second}
-	resolve := func(r *dns.Msg) (*dns.Msg, error) {
-		resp, _, err := client.Exchange(r, *upstream)
-		return resp, err
-	}
-
+	resolve := forwarder.NewResolver(*upstream, 3*time.Second)
 	h := forwarder.NewHandler(bl, resolve, log.Printf)
 
-	serv := &dns.Server{
-		Addr:    *listen,
-		Net:     "udp",
-		Handler: h,
+	errc := make(chan error, 2)
+
+	for _, network := range []string{"tcp", "udp"} {
+		srv := &dns.Server{
+			Addr:    *listen,
+			Net:     network,
+			Handler: h,
+		}
+
+		go func(s *dns.Server) {
+			log.Printf("DNS forwarder listening on %s (%s)", s.Addr, s.Net)
+			errc <- s.ListenAndServe()
+		}(srv)
 	}
 
-	log.Printf("DNS forwarder is now listening on %s", *listen)
-	log.Fatal(serv.ListenAndServe())
+	log.Fatal(<-errc)
 
 }
