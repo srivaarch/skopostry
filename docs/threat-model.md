@@ -17,7 +17,7 @@ Data such as a list of devices accessing the gateway, and DNS query logs and con
 |Surface|Reachability|Control|Status|
 |---|---|---|---|
 |SSH|Main LAN-side only|Key-only authorization: nftables input chain allows port 22 only from eth0 and 192.168.1.0/24|Key-only authorization: done + verified, sshd still does listen on all interfaces, so the firewall is the control|
-|Port 53|Machine's Wi-Fi only|Input chain allows port 53 from wlan0 only, and forwarder binds to that interface|Input chain: done, Forwarder bind: planned (not active yet)|
+|Port 53|Machine's Wi-Fi only|Input chain allows port 53 from wlan0 only, and forwarder binds to that interface|Input chain: done, Forwarder bind: done + verified|
 |DHCP (UDP 67)*|Wi-Fi side only|Bind to Wi-Fi interface only, with a bounded lease pool, and input chain allows UDP 67 only from wlan0|done, bound to wlan0 with a pool of 50|
 |Wi-Fi Access Point (WAP)|Anyone in range|WPA2/WPA3 & Strong passphrase|done (WPA2-PSK), and persists at boot through a systemd unit, WPA3 is also planned|
 |Dashboard|Main LAN side only|Password hash, TLS, rate limits|planned|
@@ -41,6 +41,7 @@ Data such as a list of devices accessing the gateway, and DNS query logs and con
 - Encrypted traffic prevents showing the content of actual data, but details like destination IPs and ports can still be visible. 
 - Connections using pure IP addresses bypass DNS filtering as it does not require DNS resolutions.
 - The machine being the single gate in and out leaves it as the single point of failure in the network.
+- iCloud Private Relay or similar services could bypass DNS filtering, but is currently unverified.
 
 ## 7. Failure Modes
 - For a forwarder crash, 'systemd' auto-restarts it, and a health check will be performed on the machine.

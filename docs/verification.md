@@ -64,11 +64,28 @@ github.com.     8   IN  A   172.170.96.146
 ```
 
 ## 6. DNS over UDP and TCP, with TCP fallback for truncated upstream replies
+
 - **Claim:** The forwarder answers over both UDP and TCP, where TCP is used to retry a full answer when the upstream's UDP reply is truncated. Unreachable upstreams produce an error within the timeout interval.
 - **Date:** 12-22-2026
 - **Test:** Unit tests with local fake servers for truncated UDP then TCP, normal UDP (no TCP attempt), down upstream, and truncated UDP with TCP failing. The manual test used dnsq against the forwarder over UDP and TCP.
 - **Result:** All tests successful, with 'example.com' getting 0.0.0.0 returned over both protocols, and 'github.com' also resolving over TCP.
 - **Notes:** The manual test was performed on PC, not the gateway. Additionally, the forwarder does not yet shorten oversized replies to its own clients.
+
+## 7. Gateway ignoring DNS on the main LAN side
+
+- **Claim:** The forwarder listens only on the Wi-Fi interface address, so that the main LAN gets no DNS services.
+- **Date:** 12-22-2026
+- **Test:** From the laptop connected to the main LAN, attempt commands 'Test-NetConnection 192.168.1.197 -Port 53' and 'nslookup example.com 192.168.1.197' (where 192.168.1.197 is the machine's local address on the main LAN) and 'sudo ss -ulnp | grep ':53 ' on the machine
+- **Result:** Test successful, TCP connect and nslookup failed along with the listener being bound to 10.10.10.1:53 only
+- **Notes:** Pings are still successful (ICMP allowed on eth0), and IPv6 was not tested on eth0 for the machine.
+
+## 8. Wi-Fi devices are filtered through the gateway
+
+- **Claim:** A device connected by Wi-Fi to the gateway gets Skopostry as its DNS server through DHCP, making blocked names fail to load
+- **Date:** 12-22-2026
+- **Test:** Shorten the lease on DHCP to 5 mins and set the DNS option to 10.10.10.1, and load test websites on the iPhone client
+- **Result:** Test successful, journalctl on the machine showed the phone's website requests + types (A/HTTPS), and the blocklist was functional and still worked after a reboot
+- **Notes:** One device was tested with one test entry ('example.com') with a normal DNS profile configuration on the phone.
 
 ## Unverified Claims
 

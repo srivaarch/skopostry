@@ -41,3 +41,5 @@ blocklist.txt
 *.pem
 *.key
 blocklist.txt
+/skopostry
+/skopostry.exe
