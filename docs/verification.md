@@ -85,7 +85,20 @@ github.com.     8   IN  A   172.170.96.146
 - **Date:** 12-22-2026
 - **Test:** Shorten the lease on DHCP to 5 mins and set the DNS option to 10.10.10.1, and load test websites on the iPhone client
 - **Result:** Test successful, journalctl on the machine showed the phone's website requests + types (A/HTTPS), and the blocklist was functional and still worked after a reboot
-- **Notes:** One device was tested with one test entry ('example.com') with a normal DNS profile configuration on the phone.
+- **Notes:** One device was tested with one test entry ('example.com') with a normal DNS profile configuration on the phone. Journal retention was also capped at 7 days to prevent the logs from piling.
+```
+[Journal]
+MaxRetentionSec=7day
+SystemMaxUse=200M
+```
+
+## 9. Forwarder restarts by systemd after a crash
+
+- **Claim:** If the forwarder process abruptly stops, then systemd will restart it automatically and the DNS service will be back online
+- **Date:** 12-23-2026
+- **Test:** Run the command 'sudo systemctl -s SIGKILL skopostry', wait a few seconds, then check if skopostry is active with systemctl again
+- **Result:** Test successful, restart was quick as browsing on the phone during the kill was a very short interruption.
+- **Notes:** Only tested with SIGKILL, have not tested a hanging process or under heavy load. Health check has not been implemented yet as well.
 
 ## Unverified Claims
 
