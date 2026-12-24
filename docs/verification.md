@@ -104,6 +104,6 @@ SystemMaxUse=200M
 
 - Wi-Fi clients cannot reach other main LAN devices other than the router
 - DNS filtering, as the forwarder is not active on the gateway yet
-- Defined behavior if/when the forwarder crashes
+- Client behavior during a forwarder outage (non-DNS will still work)
 - Truncating oversized replies to clients (not implemented yet)
 - CNAME cloaking is not handled yet
